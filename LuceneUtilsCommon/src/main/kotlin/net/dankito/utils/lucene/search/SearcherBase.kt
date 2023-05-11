@@ -26,6 +26,9 @@ abstract class SearcherBase : AutoCloseable {
 	private val log = LoggerFactory.getLogger(SearcherBase::class.java)
 
 
+	open fun createIndexSearcher(): IndexSearcher =
+		IndexSearcher(getIndexReader())
+
 	override fun close() {
 		getIndexReader().close()
 	}
@@ -106,7 +109,7 @@ abstract class SearcherBase : AutoCloseable {
 
 	protected open fun <T> search(config: SearchConfig, errorOccurred: (Exception) -> T, mapper: (IndexSearcher, TopDocs) -> T): T {
 		try {
-			val indexSearcher = IndexSearcher(getIndexReader())
+			val indexSearcher = createIndexSearcher()
 
 			val topDocs = if (config.hasNoSortFields) indexSearcher.search(config.query, config.countMaxResults)
 				else indexSearcher.search(config.query, config.countMaxResults, Sort(*config.sortFields.toTypedArray()))
