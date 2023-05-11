@@ -13,7 +13,8 @@ import java.nio.file.Path
 
 open class Searcher private constructor(
 	 private val directory: Directory? = null,
-	 private val indexWriter: IndexWriter? = null
+	 private val indexWriter: IndexWriter? = null,
+	 private val getsNotifiedAboutIndexChanges: Boolean = false
 ) : SearcherBase() {
 
 	constructor(directory: Directory) : this(directory, null)
@@ -24,7 +25,7 @@ open class Searcher private constructor(
 
 	constructor(writer: IndexWriter) : this(null, writer)
 
-	constructor(writer: DocumentsWriter) : this(writer.indexWriter) {
+	constructor(writer: DocumentsWriter) : this(null, writer.indexWriter, true) {
 		writer.addIndexChangedListener {
 			cachedIndexReader = null
 		}
@@ -34,11 +35,17 @@ open class Searcher private constructor(
 	private var cachedIndexReader: IndexReader? = null
 
 	override fun getIndexReader(): IndexReader {
+		// if we're not getting notified about index changes, create IndexReader each time so that it sees the current index state
+		if (getsNotifiedAboutIndexChanges == false) {
+			return createIndexReader()
+		}
+
 		cachedIndexReader?.let {
 			return it
 		}
 
 		return createIndexReader().apply {
+			// only cache IndexReader if we get notified about index changes. Otherwise it won't see the current state of the index
 			cachedIndexReader = this
 		}
 	}
