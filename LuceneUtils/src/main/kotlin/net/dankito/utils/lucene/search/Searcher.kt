@@ -5,6 +5,7 @@ import org.apache.lucene.index.DirectoryReader
 import org.apache.lucene.index.IndexReader
 import org.apache.lucene.index.IndexWriter
 import org.apache.lucene.search.TopDocs
+import org.apache.lucene.search.TopFieldCollector
 import org.apache.lucene.store.Directory
 import org.apache.lucene.store.FSDirectory
 import java.io.File
@@ -63,6 +64,40 @@ open class Searcher private constructor(
 
 	override fun getCountTotalHits(topDocs: TopDocs): Long {
 		return topDocs.totalHits.value
+	}
+
+
+	fun searchPaginated(config: SearchConfig, pageSize: Int = 500, lastSearchResult: SearchResult? = null): SearchResults {
+		val indexSearcher = createIndexSearcher()
+
+		val collector = TopFieldCollector.create(createSort(config), pageSize, lastSearchResult?.fieldDoc, config.countMaxResults)
+		indexSearcher.search(config.query, collector)
+
+		val page = collector.topDocs()
+
+		return mapSearchResults(page, indexSearcher)
+	}
+
+	fun searchChunked(config: SearchConfig, pageSize: Int = 500, chunk: (Collection<SearchResult>) -> Unit) {
+		val countMaxResults = config.countMaxResults
+		var countRetrievedDocs = 0
+		var hasMoreResults = true
+
+		val indexSearcher = createIndexSearcher()
+
+		val collector = TopFieldCollector.create(createSort(config), countMaxResults, null, countMaxResults)
+		indexSearcher.search(config.query, collector)
+
+		val page = collector.topDocs()
+
+		while (hasMoreResults) {
+			val searchResults = page.scoreDocs.drop(countRetrievedDocs).take(pageSize).map { mapSearchResult(it, indexSearcher) }
+
+			chunk(searchResults)
+
+			countRetrievedDocs += searchResults.size
+			hasMoreResults = (searchResults.size < pageSize || countRetrievedDocs >= collector.totalHits || countRetrievedDocs >= countMaxResults) == false
+		}
 	}
 
 }

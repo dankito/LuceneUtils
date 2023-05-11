@@ -4,10 +4,7 @@ import net.dankito.utils.lucene.Constants.Companion.IdFieldName
 import net.dankito.utils.lucene.mapper.Identifiable
 import net.dankito.utils.lucene.mapper.ObjectMapper
 import org.apache.lucene.index.IndexReader
-import org.apache.lucene.search.IndexSearcher
-import org.apache.lucene.search.Query
-import org.apache.lucene.search.Sort
-import org.apache.lucene.search.TopDocs
+import org.apache.lucene.search.*
 import org.slf4j.LoggerFactory
 
 
@@ -41,11 +38,18 @@ abstract class SearcherBase : AutoCloseable {
 	open fun search(config: SearchConfig): SearchResults {
 
 		return search(config, { error -> SearchResults(error) }) { searcher, topDocs ->
-			val hits = topDocs.scoreDocs.map { SearchResult(it.score, searcher.doc(it.doc)) }
-
-			SearchResults(getCountTotalHits(topDocs), hits)
+			mapSearchResults(topDocs, searcher)
 		}
 	}
+
+	protected open fun mapSearchResults(topDocs: TopDocs, searcher: IndexSearcher): SearchResults {
+		val hits = topDocs.scoreDocs.map { mapSearchResult(it, searcher) }
+
+		return SearchResults(getCountTotalHits(topDocs), hits)
+	}
+
+	protected open fun mapSearchResult(scoreDoc: ScoreDoc, searcher: IndexSearcher) =
+		SearchResult(scoreDoc.score, searcher.doc(scoreDoc.doc), scoreDoc)
 
 
 	open fun <T> searchAndMap(config: MappedSearchConfig<T>): List<T> {
@@ -112,7 +116,7 @@ abstract class SearcherBase : AutoCloseable {
 			val indexSearcher = createIndexSearcher()
 
 			val topDocs = if (config.hasNoSortFields) indexSearcher.search(config.query, config.countMaxResults)
-				else indexSearcher.search(config.query, config.countMaxResults, Sort(*config.sortFields.toTypedArray()))
+				else indexSearcher.search(config.query, config.countMaxResults, createSort(config))
 
 			return mapper(indexSearcher, topDocs)
 		} catch (e: Exception) {
@@ -121,5 +125,9 @@ abstract class SearcherBase : AutoCloseable {
 			return errorOccurred(e)
 		}
 	}
+
+	protected open fun createSort(config: SearchConfig): Sort =
+		if (config.hasNoSortFields) Sort()
+		else Sort(*config.sortFields.toTypedArray())
 
 }
