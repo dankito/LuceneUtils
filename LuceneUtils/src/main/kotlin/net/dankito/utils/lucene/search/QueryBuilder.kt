@@ -1,6 +1,6 @@
 package net.dankito.utils.lucene.search
 
-import net.dankito.utils.lucene.extensions.storedValue
+import net.dankito.utils.lucene.extensions.indexedValue
 import org.apache.lucene.document.DoublePoint
 import org.apache.lucene.document.FloatPoint
 import org.apache.lucene.document.IntPoint
@@ -92,19 +92,19 @@ open class QueryBuilder : QueryBuilderBase() {
 	/*		Date time queries		*/
 
 	open fun matches(fieldName: String, instant: Instant): Query {
-		return matches(fieldName, instant.storedValue())
+		return matches(fieldName, instant.indexedValue())
 	}
 
 	open fun after(fieldName: String, dateAfterThisInclusive: Instant): Query {
-		return greaterOrEqual(fieldName, dateAfterThisInclusive.storedValue())
+		return greaterOrEqual(fieldName, dateAfterThisInclusive.indexedValue())
 	}
 
 	open fun before(fieldName: String, dateBeforeThisInclusive: Instant): Query {
-		return lessOrEqual(fieldName, dateBeforeThisInclusive.storedValue())
+		return lessOrEqual(fieldName, dateBeforeThisInclusive.indexedValue())
 	}
 
 	open fun between(fieldName: String, dateAfterThisInclusive: Instant, dateBeforeThisInclusive: Instant): Query {
-		return between(fieldName, dateAfterThisInclusive.storedValue(), dateBeforeThisInclusive.storedValue())
+		return between(fieldName, dateAfterThisInclusive.indexedValue(), dateBeforeThisInclusive.indexedValue())
 	}
 
 }
