@@ -1,7 +1,7 @@
 
 buildscript {
 
-    apply from: "versions.gradle"
+    apply(from: "versions.gradle")
 
     repositories {
         google()
@@ -9,7 +9,7 @@ buildscript {
     }
 
     dependencies {
-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.22"
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.22")
     }
 }
 
@@ -22,7 +22,7 @@ plugins {
 
 def commonScriptsFile = new File(new File(project.gradle.gradleUserHomeDir, "scripts"), "commonScripts.gradle")
 if (commonScriptsFile.exists()) {
-    apply from: commonScriptsFile
+    apply(from: commonScriptsFile)
 }
 
 
@@ -37,26 +37,26 @@ subprojects {
 }
 
 
-task jarAll {
-    dependsOn = [
+tasks.register("jarAll") {
+    dependsOn(
         "LuceneUtilsCommon:jar",
         "LuceneUtils:jar",
         "Lucene4Utils:jar"
-    ]
+    )
 }
 
-task publishAllToMavenLocal {
-    dependsOn = [
+tasks.register("publishAllToMavenLocal") {
+    dependsOn(
         "LuceneUtilsCommon:publishToMavenLocal",
         "LuceneUtils:publishToMavenLocal",
         "Lucene4Utils:publishToMavenLocal"
-    ]
+    )
 }
 
-task publishAndReleaseAll {
-    dependsOn = [
+tasks.register("publishAndReleaseAll") {
+    dependsOn(
         "LuceneUtilsCommon:publishAndRelease",
         "LuceneUtils:publishAndRelease",
         "Lucene4Utils:publishAndRelease"
-    ]
+    )
 }
