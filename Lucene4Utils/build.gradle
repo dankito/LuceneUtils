@@ -12,7 +12,7 @@ compileKotlin.kotlinOptions.jvmTarget = "1.8"
 compileTestKotlin.kotlinOptions.jvmTarget = "1.8"
 
 
-ext.artifactName = "lucene-4-utils"
+ext.customArtifactId = "lucene-4-utils"
 
 
 dependencies {
