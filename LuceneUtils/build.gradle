@@ -32,13 +32,12 @@ jar {
     from { fileTree(new File(project(":LuceneUtilsCommon").buildDir, "classes/kotlin/main/")) }
 }
 
-task sourcesJar(type: Jar, dependsOn: classes) {
-    setArchiveClassifier("sources")
-
-    from sourceSets.main.allSource
-    from { project(":LuceneUtilsCommon").sourceSets.main.allSource }
-}
-
 test {
     useJUnitPlatform()
+}
+
+
+def commonScriptsFile = new File("../gradle/scripts/publish-dankito.gradle.kts")
+if (commonScriptsFile.exists()) {
+    apply(from: commonScriptsFile)
 }

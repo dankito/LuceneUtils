@@ -20,15 +20,13 @@ plugins {
 }
 
 
-def commonScriptsFile = new File(new File(project.gradle.gradleUserHomeDir, "scripts"), "commonScripts.gradle")
-if (commonScriptsFile.exists()) {
-    apply(from: commonScriptsFile)
-}
-
-
 
 subprojects {
     group = rootProject.group
+    version = rootProject.version
+
+    ext["sourceCodeRepositoryBaseUrl"] = "github.com/dankito/LuceneUtils"
+    ext["projectDescription"] = "Library that facilitates the usage of Lucene, e.g. to index fields, create queries, map search results, additional field types like Boolean and Date field, ..."
 
     repositories {
         mavenCentral()
@@ -53,10 +51,10 @@ tasks.register("publishAllToMavenLocal") {
     )
 }
 
-tasks.register("publishAndReleaseAll") {
+tasks.register("publishAll") {
     dependsOn(
-        "LuceneUtilsCommon:publishAndRelease",
-        "LuceneUtils:publishAndRelease",
-        "Lucene4Utils:publishAndRelease"
+        "LuceneUtilsCommon:publish",
+        "LuceneUtils:publish",
+        "Lucene4Utils:publish"
     )
 }

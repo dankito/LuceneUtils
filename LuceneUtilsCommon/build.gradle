@@ -57,3 +57,9 @@ task testJar(type: Jar) {
 artifacts {
     tests testJar
 }
+
+
+def commonScriptsFile = new File("../gradle/scripts/publish-dankito.gradle.kts")
+if (commonScriptsFile.exists()) {
+    apply(from: commonScriptsFile)
+}
