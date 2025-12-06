@@ -1,6 +1,7 @@
 package net.dankito.utils.lucene.index
 
 import net.dankito.utils.lucene.extensions.indexedValue
+import net.dankito.utils.lucene.extensions.storedValue
 import org.apache.lucene.document.*
 import java.time.Instant
 
@@ -58,7 +59,7 @@ open class FieldBuilder : FieldBuilderBase() {
 
 
 	open fun storedField(name: String, value: Instant): StoredField {
-		return storedField(name, value.indexedValue())
+		return storedField(name, value.storedValue())
 	}
 
 

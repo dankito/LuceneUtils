@@ -4,6 +4,7 @@ import net.dankito.utils.lucene.Constants
 import org.apache.lucene.document.Document
 import org.apache.lucene.index.IndexableField
 import java.math.BigDecimal
+import java.time.Instant
 import java.util.*
 
 
@@ -277,6 +278,40 @@ open class FieldMapper {
 	protected open fun mapToDate(field: IndexableField): Date {
 		return Date(mapToLong(field))
 	}
+
+
+    open fun instant(document: Document, fieldName: String): Instant =
+        mapField(document, fieldName) { mapToInstant(it) }
+
+    open fun instant(result: SearchResult, fieldName: String): Instant =
+        instant(result.document, fieldName)
+
+    open fun nullableInstant(document: Document, fieldName: String): Instant? =
+        mapNullableField(document, fieldName) { mapToInstant(it) }
+
+    open fun nullableInstant(result: SearchResult, fieldName: String): Instant? =
+        nullableInstant(result.document, fieldName)
+
+
+    open fun instantList(document: Document, fieldName: String): List<Instant> {
+        return mapFields(document, fieldName) { mapToInstant(it) }
+    }
+
+    open fun instantList(result: SearchResult, fieldName: String): List<Instant> {
+        return instantList(result.document, fieldName)
+    }
+
+    open fun nullableInstantList(document: Document, fieldName: String): List<Instant>? {
+        return document.getFields(fieldName)?.map { mapToInstant(it) }
+    }
+
+    open fun nullableInstantList(result: SearchResult, fieldName: String): List<Instant>? {
+        return nullableInstantList(result.document, fieldName)
+    }
+
+
+    protected open fun mapToInstant(field: IndexableField): Instant =
+        Instant.parse(mapToString(field))
 
 
 	/**
