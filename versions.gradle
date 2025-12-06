@@ -1,5 +1,5 @@
 rootProject.group = "net.dankito.search"
-rootProject.version = "0.6.4-SNAPSHOT"
+rootProject.version = "0.6.4"
 
 ext {
     kotlinVersion = "1.9.22"
