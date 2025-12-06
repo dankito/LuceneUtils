@@ -34,18 +34,26 @@ open class DocumentsWriter(writer: IndexWriter) : DocumentsWriterBase(writer) {
 
     override fun saveDocument(document: Document) {
         indexWriter.addDocument(document)
+
+        notifyIndexChanged()
     }
 
     override fun updateDocument(findExistingDocumentTerm: Term, document: Document) {
         indexWriter.updateDocument(findExistingDocumentTerm, document)
+
+        notifyIndexChanged()
     }
 
     override fun deleteDocuments(vararg terms: Term) {
         indexWriter.deleteDocuments(*terms)
+
+        notifyIndexChanged()
     }
 
     override fun deleteDocuments(vararg queries: Query) {
         indexWriter.deleteDocuments(*queries)
+
+        notifyIndexChanged()
     }
 
     override fun flushChangesToDisk() {

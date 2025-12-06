@@ -223,11 +223,11 @@ abstract class DocumentsWriterBase(val indexWriter: IndexWriter) : AutoCloseable
     }
 
 
-    fun addIndexChangedListener(listener: () -> Unit) {
+    open fun addIndexChangedListener(listener: () -> Unit) {
         this.indexChangedListeners.add(listener)
     }
 
-    private fun notifyIndexChanged() {
+    protected open fun notifyIndexChanged() {
         ArrayList(indexChangedListeners).forEach { listener ->
             listener()
         }
